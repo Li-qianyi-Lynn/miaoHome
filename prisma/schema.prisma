@@ -1,0 +1,329 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ═══════════════════════════════════════════════════════
+//  ENUMS
+// ═══════════════════════════════════════════════════════
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum ServiceType {
+  HOME_BOARDING
+  HOME_SITTING
+  DROP_IN_VISIT
+}
+
+enum BookingStatus {
+  PENDING_REVIEW
+  CONFIRMED
+  PAYMENT_PENDING
+  PAID
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PaymentMethod {
+  STRIPE
+  MANUAL
+}
+
+enum ActorType {
+  USER
+  ADMIN
+  SYSTEM
+}
+
+// ═══════════════════════════════════════════════════════
+//  AUTH — NextAuth.js required models
+// ═══════════════════════════════════════════════════════
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ═══════════════════════════════════════════════════════
+//  USER
+// ═══════════════════════════════════════════════════════
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  phone         String?
+  wechatId      String?
+  avatarUrl     String?
+  role          UserRole  @default(CUSTOMER)
+  passwordHash  String?
+  emailVerified DateTime?
+
+  accounts      Account[]
+  sessions      Session[]
+  pets          Pet[]
+  bookings      Booking[]
+  statusActions BookingStatusHistory[] @relation("StatusActor")
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@index([email])
+  @@index([role])
+}
+
+// ═══════════════════════════════════════════════════════
+//  PET — 客户的猫
+// ═══════════════════════════════════════════════════════
+
+model Pet {
+  id            String    @id @default(cuid())
+  ownerId       String
+  name          String
+  breed         String?
+  gender        String?
+  birthDate     DateTime?
+  weightKg      Decimal?  @db.Decimal(4, 1)
+  photoUrl      String?
+  medicalNotes  String?
+  feedingNotes  String?
+  temperament   String?
+  isNeutered    Boolean?
+
+  owner         User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  bookingPets   BookingPet[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@index([ownerId])
+}
+
+// ═══════════════════════════════════════════════════════
+//  CAT — Lynn 的常住猫（展示用）
+// ═══════════════════════════════════════════════════════
+
+model Cat {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  name          String
+  nameEn        String
+  breed         String
+  breedZh       String
+  gender        String
+  genderZh      String
+  birthday      DateTime?
+  age           String?
+  ageZh         String?
+  personality   String[]
+  personalityEn String[]
+  description   String    @db.Text
+  descriptionEn String    @db.Text
+  story         String?   @db.Text
+  storyEn       String?   @db.Text
+  photo         String?
+  accent        String    @default("#9B6B7A")
+  tags          String[]
+  isDeceased    Boolean   @default(false)
+  displayOrder  Int       @default(0)
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([displayOrder])
+  @@index([isDeceased])
+}
+
+// ═══════════════════════════════════════════════════════
+//  PRICING RULE — 价格规则（时态表）
+// ═══════════════════════════════════════════════════════
+
+model PricingRule {
+  id            String      @id @default(cuid())
+  serviceType   ServiceType
+  name          String
+  nameZh        String
+  minNights     Int
+  maxNights     Int?
+  pricePerNight Decimal     @db.Decimal(10, 2)
+  currency      String      @default("USD")
+  badge         String?
+  features      String[]
+  isActive      Boolean     @default(true)
+  effectiveFrom DateTime    @default(now())
+  effectiveTo   DateTime?
+
+  bookings      Booking[]
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([serviceType, isActive])
+  @@index([effectiveFrom, effectiveTo])
+}
+
+// ═══════════════════════════════════════════════════════
+//  BOOKING — 预约订单
+// ═══════════════════════════════════════════════════════
+
+model Booking {
+  id              String        @id @default(cuid())
+
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  pricingRuleId   String
+  pricingRule     PricingRule   @relation(fields: [pricingRuleId], references: [id], onDelete: Restrict)
+
+  status          BookingStatus @default(PENDING_REVIEW)
+  serviceType     ServiceType
+
+  startDate       DateTime      @db.Date
+  endDate         DateTime      @db.Date
+  nightCount      Int
+
+  unitPriceCents  Int
+  totalPriceCents Int
+  currency        String        @default("USD")
+
+  specialNeeds    String?       @db.Text
+  adminNotes      String?       @db.Text
+
+  cancelledAt     DateTime?
+  cancelReason    String?
+
+  bookingPets     BookingPet[]
+  statusHistory   BookingStatusHistory[]
+  payments        Payment[]
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+  @@index([startDate, endDate])
+  @@index([serviceType, status])
+}
+
+// ═══════════════════════════════════════════════════════
+//  BOOKING_PET — 预约 ↔ 宠物 关联表
+// ═══════════════════════════════════════════════════════
+
+model BookingPet {
+  id          String  @id @default(cuid())
+  bookingId   String
+  petId       String
+  petSnapshot Json
+
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  pet         Pet     @relation(fields: [petId], references: [id], onDelete: Restrict)
+
+  @@unique([bookingId, petId])
+  @@index([petId])
+}
+
+// ═══════════════════════════════════════════════════════
+//  BOOKING_STATUS_HISTORY — 状态变更审计日志
+// ═══════════════════════════════════════════════════════
+
+model BookingStatusHistory {
+  id          String        @id @default(cuid())
+  bookingId   String
+  fromStatus  BookingStatus
+  toStatus    BookingStatus
+  actorId     String?
+  actorType   ActorType
+  note        String?
+
+  booking     Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  actor       User?         @relation("StatusActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime      @default(now())
+
+  @@index([bookingId, createdAt])
+  @@index([actorId])
+}
+
+// ═══════════════════════════════════════════════════════
+//  PAYMENT — 支付记录
+// ═══════════════════════════════════════════════════════
+
+model Payment {
+  id                      String        @id @default(cuid())
+  bookingId               String
+  amountCents             Int
+  currency                String        @default("USD")
+  method                  PaymentMethod
+  status                  PaymentStatus @default(PENDING)
+
+  stripePaymentIntentId   String?       @unique
+  stripeCheckoutSessionId String?
+  stripeReceiptUrl        String?
+
+  refundAmountCents       Int?
+  refundReason            String?
+
+  paidAt                  DateTime?
+  refundedAt              DateTime?
+
+  booking                 Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  @@index([bookingId])
+  @@index([status])
+  @@index([stripePaymentIntentId])
+}

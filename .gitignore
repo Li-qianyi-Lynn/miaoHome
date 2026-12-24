@@ -4,6 +4,8 @@ node_modules/
 # Build output
 dist/
 dist-ssr/
+.next/
+out/
 
 # Environment variables
 .env
@@ -29,5 +31,6 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Vite
-*.local
+# Next.js
+next-env.d.ts
+.neon
