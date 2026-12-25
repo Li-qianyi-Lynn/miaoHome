@@ -1,7 +1,12 @@
+import type { Metadata } from 'next'
 import { auth } from '@/auth'
 import { redirect, notFound } from 'next/navigation'
 import { getBookingDetail } from '@/lib/actions/booking'
 import BookingDetailContent from './BookingDetailContent'
+
+export const metadata: Metadata = {
+  title: 'Booking Details · 预约详情',
+}
 
 export default async function BookingDetailPage({ params }: { params: { id: string } }) {
   const session = await auth()

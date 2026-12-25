@@ -104,6 +104,7 @@ model User {
   name          String?
   phone         String?
   wechatId      String?
+  image         String?   // NextAuth required field (Google avatar URL)
   avatarUrl     String?
   role          UserRole  @default(CUSTOMER)
   passwordHash  String?

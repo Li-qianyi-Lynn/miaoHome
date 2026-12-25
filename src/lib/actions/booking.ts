@@ -6,6 +6,7 @@ import { ServiceType, BookingStatus } from '@prisma/client'
 import { calculateNights } from '@/lib/booking/pricing'
 import { transitionBooking } from '@/lib/booking/transition'
 import { revalidatePath } from 'next/cache'
+import { notifyNewBooking } from '@/lib/notifications/email'
 
 export async function createBooking(formData: FormData) {
   const session = await auth()
@@ -104,6 +105,19 @@ export async function createBooking(formData: FormData) {
       },
     },
   })
+
+  // Notify admin of new booking (non-blocking)
+  notifyNewBooking({
+    bookingId: booking.id,
+    userName: session.user.name || 'Customer',
+    userEmail: session.user.email || '',
+    serviceType,
+    startDate: startDate.toISOString(),
+    endDate: endDate.toISOString(),
+    nightCount,
+    totalPriceCents,
+    currency: 'USD',
+  }).catch(err => console.error('[booking] Admin notification failed:', err))
 
   revalidatePath('/dashboard')
   return { success: true, bookingId: booking.id }

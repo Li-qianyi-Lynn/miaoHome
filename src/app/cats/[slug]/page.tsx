@@ -1,6 +1,16 @@
+import type { Metadata } from 'next'
 import { prisma } from '@/lib/db'
 import { notFound } from 'next/navigation'
 import CatDetailContent from './CatDetailContent'
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const cat = await prisma.cat.findUnique({ where: { slug: params.slug }, select: { name: true, nameEn: true, breed: true } })
+  if (!cat) return { title: 'Cat Not Found' }
+  return {
+    title: `${cat.nameEn} (${cat.name})`,
+    description: `Meet ${cat.nameEn} — a ${cat.breed} at miaoHome. 认识${cat.name}。`,
+  }
+}
 
 export default async function CatDetailPage({ params }: { params: { slug: string } }) {
   const { slug } = params
@@ -46,6 +56,11 @@ export default async function CatDetailPage({ params }: { params: { slug: string
 }
 
 export async function generateStaticParams() {
-  const cats = await prisma.cat.findMany({ select: { slug: true } })
-  return cats.map(c => ({ slug: c.slug }))
+  try {
+    const cats = await prisma.cat.findMany({ select: { slug: true } })
+    return cats.map(c => ({ slug: c.slug }))
+  } catch {
+    // During Docker build (no DB), fall back to dynamic rendering
+    return []
+  }
 }

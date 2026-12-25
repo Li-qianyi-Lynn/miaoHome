@@ -1,5 +1,10 @@
+import type { Metadata } from 'next'
 import { getAdminStats } from '@/lib/actions/admin'
 import Link from 'next/link'
+
+export const metadata: Metadata = {
+  title: 'Admin Dashboard',
+}
 
 export default async function AdminOverview() {
   const stats = await getAdminStats()

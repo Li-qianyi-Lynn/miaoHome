@@ -1,8 +1,10 @@
+'use client'
+
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { cats } from '../data/cats'
+import Image from 'next/image'
+import Link from 'next/link'
 
 const fadeUp = (delay = 0) => ({
   initial:    { opacity: 0, y: 20 },
@@ -21,9 +23,9 @@ const photos = [
   { src: '/about/lynn-ferry.jpg',      alt: 'Lynn on the ferry',                 pos: 'object-top'    },
 ]
 
-function Lightbox({ src, alt, onClose }) {
+function Lightbox({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
   useEffect(() => {
-    const fn = (e) => { if (e.key === 'Escape') onClose() }
+    const fn = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', fn)
     return () => {
@@ -42,7 +44,6 @@ function Lightbox({ src, alt, onClose }) {
       onClick={onClose}
     >
       <div className="absolute inset-0 bg-ink/75 backdrop-blur-sm" />
-
       <motion.div
         initial={{ scale: 0.93, opacity: 0 }}
         animate={{ scale: 1,    opacity: 1 }}
@@ -69,33 +70,36 @@ function Lightbox({ src, alt, onClose }) {
   )
 }
 
-function Photo({ src, alt, pos, className, onClick }) {
+function Photo({ src, alt, pos, className, onClick }: {
+  src: string; alt: string; pos: string; className?: string; onClick: (p: { src: string; alt: string }) => void
+}) {
   return (
     <div
       role="button"
       tabIndex={0}
       aria-label={`查看大图：${alt}`}
-      className={`${className} overflow-hidden cursor-zoom-in group`}
+      className={`${className} relative overflow-hidden cursor-zoom-in group`}
       onClick={() => onClick({ src, alt })}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick({ src, alt }) } }}
     >
-      <img
+      <Image
         src={src}
         alt={alt}
-        className={`w-full h-full object-cover ${pos} transition-transform duration-500 group-hover:scale-[1.04]`}
+        fill
+        sizes="(max-width: 768px) 100vw, 33vw"
+        className={`object-cover ${pos} transition-transform duration-500 group-hover:scale-[1.04]`}
       />
     </div>
   )
 }
 
 export default function About() {
-  const [light, setLight] = useState(null)
+  const [light, setLight] = useState<{ src: string; alt: string } | null>(null)
 
   return (
     <div className="min-h-screen pt-28 pb-24 px-6">
       <div className="max-w-4xl mx-auto">
 
-        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 22 }}
           animate={{ opacity: 1, y: 0 }}
@@ -107,38 +111,27 @@ export default function About() {
             How this started
           </h1>
           <p className="pull-quote text-ink-muted max-w-2xl">
-            "猫猫是最能治愈我的生物。我看见猫猫，就不自觉地心情好。"
+            &ldquo;猫猫是最能治愈我的生物。我看见猫猫，就不自觉地心情好。&rdquo;
           </p>
         </motion.div>
 
-        {/* Photo mosaic — full width, 3 rows */}
         <motion.div {...fadeUp()} className="mb-20">
-
-          {/* Row 1: three tall portraits */}
           <div className="grid grid-cols-3 gap-2 mb-2">
             <Photo {...photos[0]} className="aspect-[3/4] rounded-2xl" onClick={setLight} />
             <Photo {...photos[1]} className="aspect-[3/4] rounded-2xl" onClick={setLight} />
             <Photo {...photos[2]} className="aspect-[3/4] rounded-2xl" onClick={setLight} />
           </div>
-
-          {/* Row 2: wide landscape + square */}
           <div className="grid grid-cols-3 gap-2 mb-2">
             <Photo {...photos[3]} className="col-span-2 aspect-[2/1] rounded-xl" onClick={setLight} />
             <Photo {...photos[4]} className="aspect-square rounded-xl"           onClick={setLight} />
           </div>
-
-          {/* Row 3: square + wide landscape */}
           <div className="grid grid-cols-3 gap-2">
             <Photo {...photos[5]} className="aspect-square rounded-xl"           onClick={setLight} />
             <Photo {...photos[6]} className="col-span-2 aspect-[2/1] rounded-xl" onClick={setLight} />
           </div>
-
         </motion.div>
 
-        {/* Bio */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-12 mb-20">
-
-          {/* Name card + stats */}
           <div className="md:col-span-2">
             <motion.div {...fadeUp(0.05)}>
               <p className="label text-rose mb-2">Seattle, WA · 东北大学西雅图</p>
@@ -147,12 +140,11 @@ export default function About() {
                 Edinburgh MSc → NEU CS · 前心理咨询师 · 吸猫
               </p>
             </motion.div>
-
             <motion.div {...fadeUp(0.1)} className="grid grid-cols-2 gap-3 mb-10">
               {[
                 { n: 'EDI',             l: 'Univ. of Edinburgh' },
                 { n: 'NEU',             l: 'Northeastern Univ.' },
-                { n: `${cats.length}+`, l: 'Cats over time'     },
+                { n: '11+',             l: 'Cats over time'     },
                 { n: '730+',            l: 'Nights together'    },
               ].map(({ n, l }) => (
                 <div key={l} className="p-4 border border-surface-3 rounded-xl text-center">
@@ -161,16 +153,14 @@ export default function About() {
                 </div>
               ))}
             </motion.div>
-
             <motion.div {...fadeUp(0.15)}>
-              <Link to="/contact" className="btn-primary">
+              <Link href="/contact" className="btn-primary">
                 Say hello · 打个招呼
                 <ArrowRight size={14} />
               </Link>
             </motion.div>
           </div>
 
-          {/* Story */}
           <div className="md:col-span-3">
             <motion.div {...fadeUp(0.1)} className="space-y-6 prose-diary text-ink-muted">
               <p>
@@ -183,18 +173,15 @@ export default function About() {
                 我平时最喜欢睡觉、vibe coding，还有吸猫。<strong className="text-ink">世界上不能没有猫猫，</strong>这是我坚定不移的信念。
               </p>
               <p className="font-sans text-sm text-ink-faint italic">
-                Hi, I'm Lynn. After my undergrad, I did a master's in psychological counselling at the University of Edinburgh, then worked as a counsellor for over a year. Eventually I found my way to Seattle and started studying computer science at Northeastern University.
+                Hi, I&apos;m Lynn. After my undergrad, I did a master&apos;s in psychological counselling at the University of Edinburgh, then worked as a counsellor for over a year. Eventually I found my way to Seattle and started studying computer science at Northeastern University.
                 <br /><br />
-                Two paths that look different on paper — but both are really asking the same question: how do people work, and what do they need? Now I'm exploring that through the lens of human–computer interaction. And also: the world would be worse without cats. This is not up for debate.
+                Two paths that look different on paper — but both are really asking the same question: how do people work, and what do they need? Now I&apos;m exploring that through the lens of human–computer interaction. And also: the world would be worse without cats. This is not up for debate.
               </p>
             </motion.div>
           </div>
         </div>
 
-        {/* ── 罐罐的故事：文字左，图片右 ── */}
         <motion.div {...fadeUp()} className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-20 pt-4">
-
-          {/* 文字 */}
           <div className="space-y-4 prose-diary text-ink-muted">
             <div className="border-l-2 border-rose/30 pl-5 space-y-4">
               <p>但我和猫猫的故事，有一个不太好的开头。</p>
@@ -219,36 +206,19 @@ export default function About() {
               After that, I stayed away from cats for a long time. I kept thinking it was my fault.
             </p>
           </div>
-
-          {/* 图片 */}
-          <div className="aspect-square rounded-2xl overflow-hidden">
-            <img
-              src="/about/guanguan.jpeg"
-              alt="罐罐——那只陪了我一周的小猫"
-              className="w-full h-full object-cover object-top"
-            />
+          <div className="relative aspect-square rounded-2xl overflow-hidden">
+            <Image src="/about/guanguan.jpeg" alt="罐罐——那只陪了我一周的小猫" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover object-top" />
           </div>
-
         </motion.div>
 
-        {/* ── 重新开始：图片左，文字右 ── */}
         <motion.div {...fadeUp()} className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-20">
-
-          {/* 图片 — 手机端在文字上方 */}
-          <div className="aspect-[3/4] rounded-2xl overflow-hidden order-first">
-            <img
-              src="/about/gaogaoxixi.jpeg"
-              alt="高高和西西——让我重新开始照顾猫咪的两只猫"
-              className="w-full h-full object-cover object-center"
-            />
+          <div className="relative aspect-[3/4] rounded-2xl overflow-hidden order-first">
+            <Image src="/about/gaogaoxixi.jpeg" alt="高高和西西——让我重新开始照顾猫咪的两只猫" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover object-center" />
           </div>
-
-          {/* 文字 */}
           <div className="space-y-4 prose-diary text-ink-muted">
             <p>
               2024年，我搬来了西雅图。房东养了两只猫——一只小狸花（高高），一只小白猫（西西）。
-              他出差或出去玩的时候，我就顺手帮忙照顾。
-              没想太多，就是顺手的事。
+              他出差或出去玩的时候，我就顺手帮忙照顾。没想太多，就是顺手的事。
             </p>
             <p>
               后来又有朋友问我：他们要回国一个月，能不能住到他们家帮忙看猫？
@@ -264,10 +234,8 @@ export default function About() {
               and that was the beginning of everything getting better.
             </p>
           </div>
-
         </motion.div>
 
-        {/* 关于接猫 */}
         <motion.div
           {...fadeUp()}
           className="bg-surface-2 rounded-2xl p-10 border border-surface-3"
@@ -282,19 +250,17 @@ export default function About() {
             我不是一个商业机构，是一个住在西雅图、认真对待这件事的普通人。
             如果你觉得这听起来像是你在寻找的，欢迎联系我。<br /><br />
             <span className="text-ink-faint italic text-xs">
-              If that sounds like what you're looking for, reach out.
-              If it feels like a good fit, we'll figure it out.
+              If that sounds like what you&apos;re looking for, reach out.
+              If it feels like a good fit, we&apos;ll figure it out.
             </span>
           </p>
-          <Link to="/contact" className="btn-ghost text-sm">
+          <Link href="/contact" className="btn-ghost text-sm">
             Contact me · 联系我
             <ArrowRight size={14} />
           </Link>
         </motion.div>
-
       </div>
 
-      {/* Lightbox */}
       <AnimatePresence>
         {light && <Lightbox src={light.src} alt={light.alt} onClose={() => setLight(null)} />}
       </AnimatePresence>

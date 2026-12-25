@@ -22,10 +22,20 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'MiaoStories · 喵故事',
+  title: {
+    default: 'miaoHome · 喵屋',
+    template: '%s | miaoHome',
+  },
   description:
-    'MiaoStories · 喵故事 — A personal cat journal from Seattle. 来自西雅图的猫咪故事。',
+    'miaoHome — Professional cat boarding & sitting in Seattle. 西雅图专业猫咪寄养服务。',
   icons: { icon: '/favicon.svg' },
+  metadataBase: new URL(process.env.NEXTAUTH_URL || 'http://localhost:3000'),
+  openGraph: {
+    type: 'website',
+    locale: 'zh_CN',
+    alternateLocale: 'en_US',
+    siteName: 'miaoHome · 喵屋',
+  },
 }
 
 export default function RootLayout({

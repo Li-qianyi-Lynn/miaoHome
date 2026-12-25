@@ -151,7 +151,7 @@ export default function PetsPage() {
               <div className="flex flex-wrap gap-2 font-sans text-xs text-ink-muted">
                 {pet.breed && <span className="bg-surface-2 px-2 py-0.5 rounded">{pet.breed}</span>}
                 {pet.gender && <span className="bg-surface-2 px-2 py-0.5 rounded">{pet.gender}</span>}
-                {pet.weightKg && <span className="bg-surface-2 px-2 py-0.5 rounded">{String(pet.weightKg)} kg</span>}
+                {pet.weightKg != null && <span className="bg-surface-2 px-2 py-0.5 rounded">{String(pet.weightKg)} kg</span>}
                 {pet.temperament && <span className="bg-surface-2 px-2 py-0.5 rounded">{pet.temperament}</span>}
               </div>
               {pet.medicalNotes && (

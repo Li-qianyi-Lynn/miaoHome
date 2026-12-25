@@ -1,6 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { computeAge } from '@/lib/utils/catAge'
@@ -35,11 +36,13 @@ export default function CatCard({ cat, index = 0 }: { cat: CatData; index?: numb
       <Link href={`/cats/${cat.slug ?? cat.nameEn.toLowerCase().replace(/\s+/g, '-')}`} className="group block cursor-pointer">
         <div className="relative aspect-square sm:aspect-[3/4] bg-surface-2 rounded-xl sm:rounded-2xl overflow-hidden mb-2.5 sm:mb-4">
           {cat.photo ? (
-            <img
+            <Image
               src={cat.photo}
               alt={`${cat.name} — ${cat.nameEn}`}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              loading="eager"
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              priority={index < 4}
             />
           ) : (
             <div

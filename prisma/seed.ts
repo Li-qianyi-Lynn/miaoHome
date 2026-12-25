@@ -105,11 +105,12 @@ async function main() {
 
   await prisma.user.upsert({
     where: { email: 'lynnliqianyi1215@gmail.com' },
-    update: { role: 'ADMIN' },
+    update: { role: 'ADMIN', passwordHash: '$2b$10$V4gOfYXOhnxLDkyE/73.vutuR3KtCVDBywJHMSxCaTf4RZIGhkgJy' },
     create: {
       email: 'lynnliqianyi1215@gmail.com',
       name:  'Lynn',
       role:  'ADMIN',
+      passwordHash: '$2b$10$V4gOfYXOhnxLDkyE/73.vutuR3KtCVDBywJHMSxCaTf4RZIGhkgJy', // miaohome123
     },
   })
 

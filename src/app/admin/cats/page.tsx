@@ -1,5 +1,7 @@
+import Image from 'next/image'
 import { prisma } from '@/lib/db'
-import Link from 'next/link'
+
+export const dynamic = 'force-dynamic'
 
 export default async function AdminCatsPage() {
   const cats = await prisma.cat.findMany({
@@ -15,7 +17,7 @@ export default async function AdminCatsPage() {
           <div key={cat.id} className="p-5 border border-surface-3 rounded-xl">
             <div className="flex items-start gap-4">
               {cat.photo && (
-                <img src={cat.photo} alt={cat.name} className="w-16 h-16 rounded-xl object-cover flex-shrink-0" />
+                <Image src={cat.photo} alt={cat.name} width={64} height={64} className="rounded-xl object-cover flex-shrink-0" />
               )}
               <div className="flex-1 min-w-0">
                 <h3 className="font-serif text-lg font-semibold text-ink truncate">{cat.name}</h3>

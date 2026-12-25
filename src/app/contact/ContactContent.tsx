@@ -1,3 +1,5 @@
+'use client'
+
 import { motion } from 'framer-motion'
 import { ArrowRight, Check, Mail, MapPin, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
@@ -11,8 +13,9 @@ export default function Contact() {
   const [done, setDone]   = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
-  const onChange = e => setSub(f => ({ ...f, [e.target.name]: e.target.value }))
-  const onSubmit = async (e) => {
+  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setSub(f => ({ ...f, [e.target.name]: e.target.value }))
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(false)
@@ -31,7 +34,6 @@ export default function Contact() {
     <div className="min-h-screen pt-28 pb-24 px-6">
       <div className="max-w-5xl mx-auto">
 
-        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 22 }}
           animate={{ opacity: 1, y: 0 }}
@@ -47,13 +49,12 @@ export default function Contact() {
             欢迎先聊聊。
           </p>
           <p className="font-sans text-sm text-ink-faint mt-2">
-            If you're looking for somewhere in Seattle for your cat, send a note. We'll see if it's a good fit.
+            If you&apos;re looking for somewhere in Seattle for your cat, send a note. We&apos;ll see if it&apos;s a good fit.
           </p>
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
 
-          {/* Contact sidebar */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -76,7 +77,6 @@ export default function Contact() {
                 </div>
               ))}
             </div>
-
             <div>
               <p className="label mb-3">Response time · 回复时间</p>
               <p className="font-sans text-sm text-ink-muted leading-relaxed">
@@ -86,7 +86,6 @@ export default function Contact() {
             </div>
           </motion.div>
 
-          {/* Form */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -105,7 +104,7 @@ export default function Contact() {
                 <p className="label text-rose mb-2">Received · 已收到</p>
                 <h3 className="font-serif text-3xl font-semibold text-ink mb-3">Thank you.</h3>
                 <p className="font-sans text-sm text-ink-muted mb-8 max-w-xs leading-relaxed">
-                  I'll be in touch within 24 hours.<br />
+                  I&apos;ll be in touch within 24 hours.<br />
                   <span className="text-ink-faint">24小时内会联系你。</span>
                 </p>
                 <button onClick={() => setDone(false)} className="btn-ghost text-sm cursor-pointer">
@@ -131,7 +130,7 @@ export default function Contact() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="label mb-2 block" htmlFor="catName">Cat's name · 猫咪名字</label>
+                    <label className="label mb-2 block" htmlFor="catName">Cat&apos;s name · 猫咪名字</label>
                     <input id="catName" name="catName" type="text" value={form.catName} onChange={onChange}
                       placeholder="What's their name?" className={inputCls} />
                   </div>

@@ -1,5 +1,7 @@
 import { prisma } from '@/lib/db'
 
+export const dynamic = 'force-dynamic'
+
 export default async function AdminUsersPage() {
   const users = await prisma.user.findMany({
     where: { deletedAt: null },

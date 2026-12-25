@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
@@ -39,7 +40,7 @@ export default function CatDetailContent({ cat, nextCat }: { cat: CatProps; next
             className="aspect-[4/3] md:aspect-[3/4] rounded-2xl overflow-hidden bg-surface-2 md:sticky md:top-24"
           >
             {cat.photo ? (
-              <img src={cat.photo} alt={`${cat.name}（${cat.nameEn}）的照片`} className="w-full h-full object-cover" />
+              <Image src={cat.photo} alt={`${cat.name}（${cat.nameEn}）的照片`} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" priority />
             ) : (
               <div
                 role="img"

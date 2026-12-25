@@ -1,5 +1,10 @@
+import type { Metadata } from 'next'
 import { prisma } from '@/lib/db'
 import { auth } from '@/auth'
+
+export const metadata: Metadata = {
+  title: 'Dashboard · 我的面板',
+}
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { STATUS_LABELS } from '@/lib/booking/state-machine'

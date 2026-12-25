@@ -1,5 +1,13 @@
+import type { Metadata } from 'next'
 import { prisma } from '@/lib/db'
 import CatsPageContent from './CatsPageContent'
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Our Cats · 我们的猫咪',
+  description: 'Meet the cats of miaoHome — each one with their own personality and story. 认识喵屋的每一只猫咪。',
+}
 
 export default async function CatsPage() {
   const cats = await prisma.cat.findMany({
