@@ -2,7 +2,7 @@
 
 > **Date:** 2026-12-25  
 > **Branch:** `nextjs-migration`  
-> **Status:** Phase 4 大部分完成，已部署到 GCP Cloud Run
+> **Status:** Phase 0-4 全部完成 ✅ 已部署到 GCP Cloud Run，Google OAuth 已配置
 
 ---
 
@@ -130,7 +130,14 @@
 - [x] NextAuth `trustHost: true` 修复
 - [x] 查库页面 `force-dynamic` 适配 Docker build
 
-#### 4.6 部署修复记录
+#### 4.6 Google OAuth ✅
+- [x] 配置 Google OAuth credentials（复用 miaostory 项目已有的 OAuth client）
+- [x] 更新 Secret Manager 中的 `GOOGLE_CLIENT_ID` 和 `GOOGLE_CLIENT_SECRET`
+- [x] 添加生产环境 redirect URI
+- [x] User model 添加 `image` 字段（NextAuth Prisma Adapter 要求）
+- [x] Google 登录验证通过
+
+#### 4.7 部署修复记录
 - Dockerfile: 需要在 deps 阶段 COPY prisma schema（npm postinstall 触发 prisma generate）
 - Dockerfile: 需要 `apk add openssl`（Alpine 上 Prisma 需要）
 - Dockerfile: build 阶段需要 dummy `DATABASE_URL` 避免预渲染失败
@@ -139,6 +146,7 @@
 - Cloud SQL Auth Proxy: 需要 `gcloud auth application-default set-quota-project miaostory`
 - DATABASE_URL: 密码中的 `!` 需 URL 编码为 `%21`，格式需含 `@localhost`
 - seed.ts: Admin 用户需要 `passwordHash` 才能密码登录
+- User model 需要 `image String?` 字段，否则 Google OAuth 创建用户时报 `Unknown argument 'image'`
 
 ---
 
@@ -151,7 +159,7 @@
 | Cloud SQL Instance | `miaostory:us-west1:miaohome-db` (db-f1-micro) |
 | Database | `miaohome` (user: `miaohome_user`) |
 | Region | us-west1 (Oregon) |
-| Docker Image | `us-west1-docker.pkg.dev/miaostory/miaohome/web:v2` |
+| Docker Image | `us-west1-docker.pkg.dev/miaostory/miaohome/web:v3` |
 
 **部署命令：**
 ```bash
@@ -173,8 +181,7 @@ DATABASE_URL="postgresql://miaohome_user:MiaoApp2026Secure%21@localhost:5433/mia
 ## 下一步 TODO
 
 ### 近期（优先级高）
-- [ ] **Google OAuth 配置** — 在 Google Cloud Console 创建 OAuth 2.0 credentials，更新 Secret Manager 中的 `GOOGLE_CLIENT_ID` 和 `GOOGLE_CLIENT_SECRET`，添加 redirect URI（localhost + 生产 URL）
-- [ ] **Resend API Key** — 注册 resend.com，获取 API key，更新 Secret Manager 中的 `RESEND_API_KEY`
+- [x] **Resend API Key** — 注册 resend.com，获取 API key，更新 Secret Manager：`echo -n "re_xxxx" | gcloud secrets versions add RESEND_API_KEY --data-file=-`
 - [ ] **Cloud Build CI/CD trigger** — 连接 GitHub 仓库，push to main 自动部署
 - [ ] **自定义域名 + SSL** — `gcloud run domain-mappings create`，配置 DNS CNAME
 

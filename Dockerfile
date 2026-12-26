@@ -15,6 +15,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npx prisma generate
 ENV DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy"
+ENV NEXT_PUBLIC_GOOGLE_CALENDAR_API_KEY="AIzaSyBzntQWaIXijGlXgqAytAstDQ7yN8kGjeM"
+ENV NEXT_PUBLIC_GOOGLE_CALENDAR_ID="79cb940646493e7e18aa9e0146afd2b38a1b291fc6a537b2d91f481dbba77f6a@group.calendar.google.com"
 RUN npm run build
 
 # Production

@@ -1,0 +1,22 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '--build-arg=NEXT_PUBLIC_GOOGLE_CALENDAR_API_KEY=${_CALENDAR_API_KEY}'
+      - '--build-arg=NEXT_PUBLIC_GOOGLE_CALENDAR_ID=${_CALENDAR_ID}'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/miaohome/web:${_TAG}'
+      - '.'
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/miaohome/web:${_TAG}'
+
+substitutions:
+  _REGION: us-west1
+  _TAG: v4
+  _CALENDAR_API_KEY: 'AIzaSyBzntQWaIXijGlXgqAytAstDQ7yN8kGjeM'
+  _CALENDAR_ID: '79cb940646493e7e18aa9e0146afd2b38a1b291fc6a537b2d91f481dbba77f6a@group.calendar.google.com'
+
+options:
+  logging: CLOUD_LOGGING_ONLY

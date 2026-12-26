@@ -8,7 +8,7 @@ function getResend(): Resend {
   return _resend
 }
 
-const FROM_EMAIL = 'miaoHome <noreply@miaohome.com>'
+const FROM_EMAIL = process.env.EMAIL_FROM || 'miaoHome <onboarding@resend.dev>'
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'lynnliqianyi1215@gmail.com'
 
 interface BookingEmailData {
