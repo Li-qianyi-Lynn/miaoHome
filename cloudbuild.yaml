@@ -3,8 +3,6 @@ steps:
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'build'
-      - '--build-arg=NEXT_PUBLIC_GOOGLE_CALENDAR_API_KEY=${_CALENDAR_API_KEY}'
-      - '--build-arg=NEXT_PUBLIC_GOOGLE_CALENDAR_ID=${_CALENDAR_ID}'
       - '-t'
       - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/miaohome/web:${SHORT_SHA}'
       - '.'
@@ -27,7 +25,6 @@ steps:
       - '--platform=managed'
       - '--allow-unauthenticated'
       - '--add-cloudsql-instances=${_CLOUD_SQL_INSTANCE}'
-      - '--set-env-vars=DATABASE_URL=${_DATABASE_URL}'
       - '--min-instances=0'
       - '--max-instances=3'
       - '--memory=512Mi'
@@ -35,10 +32,7 @@ steps:
 
 substitutions:
   _REGION: us-west1
-  _CLOUD_SQL_INSTANCE: ''
-  _DATABASE_URL: ''
-  _CALENDAR_API_KEY: ''
-  _CALENDAR_ID: ''
+  _CLOUD_SQL_INSTANCE: 'miaostory:us-west1:miaohome-db'
 
 options:
   logging: CLOUD_LOGGING_ONLY
